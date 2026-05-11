@@ -3,9 +3,9 @@ Wellness API — FastAPI entry point
 ===================================
 Endpoints
 ─────────
-POST  /api/daily_affirmation   → fetch web affirmation + ElevenLabs voice
-POST  /api/mini_meditation      → 60-sec Gemini script + ElevenLabs voice
-POST  /api/AI_Meditation        → 2-min Gemini script  + ElevenLabs voice
+POST  /api/daily_affirmation   → OpenAI affirmation + OpenAI TTS
+POST  /api/mini_meditation      → 60-sec OpenAI script + OpenAI TTS
+POST  /api/AI_Meditation        → 2-min OpenAI script  + OpenAI TTS
 
 Run:
     uvicorn main:app --reload --host 0.0.0.0 --port 8000
@@ -33,7 +33,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="🧘 Wellness app",
     description=(
-        "A mindfulness backend powered by **Gemini** and **ElevenLabs**.\n\n"
+        "A mindfulness backend powered by **OpenAI**.\n\n"
         "Every audio response is returned as a **base64-encoded MP3** string "
         "in the `voice` field — decode it on the client side to play the audio."
     ),

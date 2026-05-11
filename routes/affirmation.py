@@ -2,8 +2,8 @@
 POST /api/daily_affirmation
 
 Workflow:
-  1. Fetch a fresh affirmation from the web.
-  2. Convert it to speech via ElevenLabs.
+  1. Generate a fresh affirmation via OpenAI.
+  2. Convert it to speech via OpenAI TTS.
   3. Persist the record in MongoDB.
   4. Return { affirmation_text, voice }.
 """
@@ -13,7 +13,7 @@ from fastapi import APIRouter, HTTPException
 
 from models import AffirmationResponse, AffirmationRecord
 from services import (
-    fetch_affirmation_from_web,
+    generate_affirmation,
     text_to_speech_base64,
     get_db,
 )
@@ -27,20 +27,19 @@ router = APIRouter()
     summary="Get today's affirmation with voice",
 )
 async def daily_affirmation():
-    # ── 1. Fetch affirmation text from the web ────────────────────────────────
+    # ── 1. Generate affirmation text via OpenAI ──────────────────────────────
     try:
-        affirmation_text = await fetch_affirmation_from_web()
+        affirmation_text = await generate_affirmation()
     except Exception as exc:
-        raise HTTPException(status_code=502, detail=f"Failed to fetch affirmation: {exc}")
+        raise HTTPException(status_code=502, detail=f"Failed to generate affirmation: {exc}")
 
-    # ── 2. Convert text → voice (ElevenLabs) ─────────────────────────────────
+    # ── 2. Convert text → voice (OpenAI TTS) ─────────────────────────────────
     voice_b64 = ""
     try:
         voice_b64 = await text_to_speech_base64(affirmation_text)
     except Exception as exc:
-        # Graceful fallback: If ElevenLabs fails (quota, payment, etc.), 
-        # we still want to return the affirmation text.
-        print(f"⚠️ ElevenLabs TTS failed, continuing without voice: {exc}")
+        # Graceful fallback: If TTS fails, we still want to return the text.
+        print(f"⚠️ OpenAI TTS failed, continuing without voice: {exc}")
 
 
     # ── 3. Save to MongoDB ────────────────────────────────────────────────────

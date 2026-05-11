@@ -3,10 +3,10 @@ uvicorn[standard]
 python-dotenv
 motor
 pymongo
-google-generativeai
 httpx
 beautifulsoup4
 requests
+openai
 pydantic
 pydantic-settings
 python-multipart

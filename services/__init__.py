@@ -1,4 +1,7 @@
 from .mongodb_service import connect_to_mongo, close_mongo_connection, get_db
-from .web_scraper import fetch_affirmation_from_web
-from .gemini_service import generate_mini_meditation_script, generate_ai_meditation_script
-from .elevenlabs_service import text_to_speech_base64
+from .openai_service import (
+    generate_affirmation,
+    generate_mini_meditation_script,
+    generate_ai_meditation_script,
+    text_to_speech_base64,
+)

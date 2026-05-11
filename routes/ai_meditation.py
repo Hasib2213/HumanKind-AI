@@ -5,8 +5,8 @@ Body: { "mood": "<AIMeditationMood>" }
 
 Workflow:
   1. Accept one of 6 emotional moods.
-  2. Build a ~2-minute meditation script via Gemini.
-  3. Convert script to speech via ElevenLabs.
+  2. Build a ~2-minute meditation script via OpenAI.
+  3. Convert script to speech via OpenAI TTS.
   4. Persist the record in MongoDB.
   5. Return { mood, script, voice }.
 
@@ -34,17 +34,17 @@ router = APIRouter()
 async def ai_meditation(body: AIMeditationRequest):
     mood = body.mood.value
 
-    # ── 1. Generate script with Gemini ────────────────────────────────────────
+    # ── 1. Generate script with OpenAI ────────────────────────────────────────
     try:
         script = await generate_ai_meditation_script(mood)
     except Exception as exc:
-        raise HTTPException(status_code=502, detail=f"Gemini script generation failed: {exc}")
+        raise HTTPException(status_code=502, detail=f"OpenAI script generation failed: {exc}")
 
-    # ── 2. Convert script → voice (ElevenLabs) ────────────────────────────────
+    # ── 2. Convert script → voice (OpenAI TTS) ────────────────────────────────
     try:
         voice_b64 = await text_to_speech_base64(script)
     except Exception as exc:
-        raise HTTPException(status_code=502, detail=f"ElevenLabs TTS failed: {exc}")
+        raise HTTPException(status_code=502, detail=f"OpenAI TTS failed: {exc}")
 
     # ── 3. Save to MongoDB ────────────────────────────────────────────────────
     try:
