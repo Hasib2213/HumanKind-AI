@@ -1,6 +1,7 @@
 # 🧘 Wellness API
 
 FastAPI + MongoDB + Gemini + ElevenLabs দিয়ে তৈরি একটি মাইন্ডফুলনেস ব্যাকএন্ড।
+#elevenlabs and gemini api key
 
 ---
 
