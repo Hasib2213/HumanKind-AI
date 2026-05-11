@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+python-dotenv
+motor
+pymongo
+google-generativeai
+httpx
+beautifulsoup4
+requests
+pydantic
+pydantic-settings
+python-multipart
