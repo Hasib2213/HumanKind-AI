@@ -62,4 +62,4 @@ app.include_router(ai_meditation_router,   prefix="/api", tags=["AI Meditation"]
 
 @app.get("/", tags=["Health"])
 async def root():
-    return {"status": "ok", "message": "Wellness API is running 🧘"}
+    return {"status": "ok", "message": "Wellness API is running"}
