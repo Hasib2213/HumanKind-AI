@@ -16,12 +16,14 @@ Available modes:
 """
 
 from datetime import datetime, timezone
-from fastapi import APIRouter, HTTPException
+from pathlib import Path
+import uuid
+from fastapi import APIRouter, HTTPException, Request
 
 from models import MiniMeditationRequest, MiniMeditationResponse, MeditationRecord
 from services import (
     generate_mini_meditation_script,
-    text_to_speech_base64,
+    text_to_speech_bytes,
     get_db,
 )
 
@@ -33,7 +35,7 @@ router = APIRouter()
     response_model=MiniMeditationResponse,
     summary="Generate a 60-second guided meditation by mode",
 )
-async def mini_meditation(body: MiniMeditationRequest):
+async def mini_meditation(body: MiniMeditationRequest, request: Request):
     mode = body.mode.value
 
     # ── 1. Generate script with OpenAI ────────────────────────────────────────
@@ -44,11 +46,26 @@ async def mini_meditation(body: MiniMeditationRequest):
 
     # ── 2. Convert script → voice (OpenAI TTS) ────────────────────────────────
     try:
-        voice_b64 = await text_to_speech_base64(script)
+        audio_bytes = await text_to_speech_bytes(script)
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"OpenAI TTS failed: {exc}")
 
-    # ── 3. Save to MongoDB ────────────────────────────────────────────────────
+    # ── 3. Save MP3 to static directory ───────────────────────────────────────
+    try:
+        static_dir = Path("static")
+        static_dir.mkdir(exist_ok=True)
+        
+        filename = f"mini_meditation_{uuid.uuid4()}.mp3"
+        filepath = static_dir / filename
+        
+        with open(filepath, "wb") as f:
+            f.write(audio_bytes)
+        
+        voice_url = str(request.base_url).rstrip("/") + f"/static/{filename}"
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Failed to save audio file: {exc}")
+
+    # ── 4. Save to MongoDB ────────────────────────────────────────────────────
     try:
         db = get_db()
         record = MeditationRecord(
@@ -61,9 +78,9 @@ async def mini_meditation(body: MiniMeditationRequest):
     except Exception:
         pass
 
-    # ── 4. Return response ────────────────────────────────────────────────────
+    # ── 5. Return response ────────────────────────────────────────────────────
     return MiniMeditationResponse(
         mode=mode,
         script=script,
-        voice=voice_b64,
+        voice=voice_url,
     )

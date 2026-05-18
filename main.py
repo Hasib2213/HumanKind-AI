@@ -12,8 +12,10 @@ Run:
 """
 
 from contextlib import asynccontextmanager
+from pathlib import Path
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from services.mongodb_service import connect_to_mongo, close_mongo_connection
 from routes import affirmation_router, mini_meditation_router, ai_meditation_router
@@ -34,8 +36,8 @@ app = FastAPI(
     title="🧘 Wellness app",
     description=(
         "A mindfulness backend powered by **OpenAI**.\n\n"
-        "Every audio response is returned as a **base64-encoded MP3** string "
-        "in the `voice` field — decode it on the client side to play the audio."
+        "Every audio response is returned as a **URL** to an MP3 file "
+        "in the `voice` field — access the URL directly to download and play the audio."
     ),
     version="1.0.0",
     lifespan=lifespan,
@@ -49,6 +51,13 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Create static directory if it doesn't exist
+static_dir = Path("static")
+static_dir.mkdir(exist_ok=True)
+
+# Mount static files directory for serving MP3s
+app.mount("/static", StaticFiles(directory="static"), name="static")
 
 
 # ─── Routes ───────────────────────────────────────────────────────────────────

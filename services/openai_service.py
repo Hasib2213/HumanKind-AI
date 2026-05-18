@@ -102,10 +102,24 @@ async def text_to_speech_base64(text: str) -> str:
     """
     response = await client.audio.speech.create(
         model="tts-1",
-        voice="alloy",  # Good neutral voice
+        voice="nova",  # Good neutral voice alloy,voices = ["alloy", "echo", "fable", "onyx", "nova", "shimmer"]
         input=text,
     )
     
     # Get audio content as bytes
     audio_bytes = response.content
     return base64.b64encode(audio_bytes).decode("utf-8")
+
+
+async def text_to_speech_bytes(text: str) -> bytes:
+    """
+    Sends *text* to OpenAI TTS and returns raw MP3 bytes.
+    """
+    response = await client.audio.speech.create(
+        model="tts-1",
+        voice="nova",  # Good neutral voice
+        input=text,
+    )
+    
+    # Return raw audio content as bytes
+    return response.content

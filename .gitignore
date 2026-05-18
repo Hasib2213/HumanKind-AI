@@ -35,3 +35,6 @@ ENV/
 # App Specific
 scratch/
 *.log
+/static
+/static/*
+    

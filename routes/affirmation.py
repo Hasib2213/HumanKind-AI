@@ -4,17 +4,20 @@ POST /api/daily_affirmation
 Workflow:
   1. Generate a fresh affirmation via OpenAI.
   2. Convert it to speech via OpenAI TTS.
-  3. Persist the record in MongoDB.
-  4. Return { affirmation_text, voice }.
+  3. Save MP3 to static directory.
+  4. Persist the record in MongoDB.
+  5. Return { affirmation_text, voice (URL) }.
 """
 
 from datetime import datetime, timezone
-from fastapi import APIRouter, HTTPException
+from pathlib import Path
+import uuid
+from fastapi import APIRouter, HTTPException, Request
 
 from models import AffirmationResponse, AffirmationRecord
 from services import (
     generate_affirmation,
-    text_to_speech_base64,
+    text_to_speech_bytes,
     get_db,
 )
 
@@ -26,7 +29,7 @@ router = APIRouter()
     response_model=AffirmationResponse,
     summary="Get today's affirmation with voice",
 )
-async def daily_affirmation():
+async def daily_affirmation(request: Request):
     # ── 1. Generate affirmation text via OpenAI ──────────────────────────────
     try:
         affirmation_text = await generate_affirmation()
@@ -34,15 +37,30 @@ async def daily_affirmation():
         raise HTTPException(status_code=502, detail=f"Failed to generate affirmation: {exc}")
 
     # ── 2. Convert text → voice (OpenAI TTS) ─────────────────────────────────
-    voice_b64 = ""
     try:
-        voice_b64 = await text_to_speech_base64(affirmation_text)
+        audio_bytes = await text_to_speech_bytes(affirmation_text)
     except Exception as exc:
-        # Graceful fallback: If TTS fails, we still want to return the text.
-        print(f"⚠️ OpenAI TTS failed, continuing without voice: {exc}")
+        raise HTTPException(status_code=502, detail=f"Failed to generate audio: {exc}")
 
+    # ── 3. Save MP3 to static directory ───────────────────────────────────────
+    try:
+        static_dir = Path("static")
+        static_dir.mkdir(exist_ok=True)
+        
+        # Generate unique filename
+        filename = f"affirmation_{uuid.uuid4()}.mp3"
+        filepath = static_dir / filename
+        
+        # Write MP3 to file
+        with open(filepath, "wb") as f:
+            f.write(audio_bytes)
+        
+        # Create absolute URL for the MP3 using request base URL
+        voice_url = str(request.base_url).rstrip("/") + f"/static/{filename}"
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Failed to save audio file: {exc}")
 
-    # ── 3. Save to MongoDB ────────────────────────────────────────────────────
+    # ── 4. Save to MongoDB ────────────────────────────────────────────────────
     try:
         db = get_db()
         record = AffirmationRecord(
@@ -53,8 +71,8 @@ async def daily_affirmation():
     except Exception:
         pass  # DB failure should NOT break the response
 
-    # ── 4. Return response ────────────────────────────────────────────────────
+    # ── 5. Return response with URL ───────────────────────────────────────────
     return AffirmationResponse(
         affirmation_text=affirmation_text,
-        voice=voice_b64,
+        voice=voice_url,
     )

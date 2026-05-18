@@ -4,4 +4,5 @@ from .openai_service import (
     generate_mini_meditation_script,
     generate_ai_meditation_script,
     text_to_speech_base64,
+    text_to_speech_bytes,
 )
