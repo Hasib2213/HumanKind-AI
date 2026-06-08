@@ -60,6 +60,7 @@ class AIMeditationResponse(BaseModel):
 
 class AffirmationRecord(BaseModel):
     affirmation_text: str
+    voice: Optional[str] = None
     created_at: datetime
 
 
@@ -67,7 +68,9 @@ class MeditationRecord(BaseModel):
     endpoint: str             # "mini_meditation" | "AI_Meditation"
     mode_or_mood: str
     script: str
+    voice: Optional[str] = None
     created_at: datetime
+
 
 
 class ThoughtReplacementResponse(BaseModel):

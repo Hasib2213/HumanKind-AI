@@ -10,3 +10,5 @@ openai
 pydantic
 pydantic-settings
 python-multipart
+boto3
+

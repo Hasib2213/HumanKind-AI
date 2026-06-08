@@ -13,13 +13,16 @@ from datetime import datetime, timezone
 from pathlib import Path
 import uuid
 from fastapi import APIRouter, HTTPException, Request
+from starlette.concurrency import run_in_threadpool
 
 from models import AffirmationResponse, AffirmationRecord
 from services import (
     generate_affirmation,
     text_to_speech_bytes,
     get_db,
+    upload_audio_to_s3,
 )
+
 
 router = APIRouter()
 
@@ -42,29 +45,19 @@ async def daily_affirmation(request: Request):
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"Failed to generate audio: {exc}")
 
-    # ── 3. Save MP3 to static directory ───────────────────────────────────────
+    # ── 3. Upload MP3 to S3 ───────────────────────────────────────────────────
     try:
-        static_dir = Path("static")
-        static_dir.mkdir(exist_ok=True)
-        
-        # Generate unique filename
         filename = f"affirmation_{uuid.uuid4()}.mp3"
-        filepath = static_dir / filename
-        
-        # Write MP3 to file
-        with open(filepath, "wb") as f:
-            f.write(audio_bytes)
-        
-        # Create absolute URL for the MP3 using request base URL
-        voice_url = str(request.base_url).rstrip("/") + f"/static/{filename}"
+        voice_url = await run_in_threadpool(upload_audio_to_s3, audio_bytes, filename)
     except Exception as exc:
-        raise HTTPException(status_code=500, detail=f"Failed to save audio file: {exc}")
+        raise HTTPException(status_code=500, detail=f"Failed to upload audio to S3: {exc}")
 
     # ── 4. Save to MongoDB ────────────────────────────────────────────────────
     try:
         db = get_db()
         record = AffirmationRecord(
             affirmation_text=affirmation_text,
+            voice=voice_url,
             created_at=datetime.now(timezone.utc),
         )
         await db["affirmations"].insert_one(record.model_dump())
@@ -76,3 +69,4 @@ async def daily_affirmation(request: Request):
         affirmation_text=affirmation_text,
         voice=voice_url,
     )
+

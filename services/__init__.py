@@ -7,4 +7,6 @@ from .openai_service import (
     text_to_speech_bytes,
     generate_thought_replacement,
 )
+from .s3_service import upload_audio_to_s3
+
 
