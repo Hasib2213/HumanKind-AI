@@ -18,7 +18,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from services.mongodb_service import connect_to_mongo, close_mongo_connection
-from routes import affirmation_router, mini_meditation_router, ai_meditation_router
+from routes import (
+    affirmation_router,
+    mini_meditation_router,
+    ai_meditation_router,
+    thought_replacement_router,
+)
+
 
 
 # ─── Lifespan (startup / shutdown) ───────────────────────────────────────────
@@ -65,6 +71,8 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 app.include_router(affirmation_router,    prefix="/api", tags=["Daily Affirmation"])
 app.include_router(mini_meditation_router, prefix="/api", tags=["Mini Meditation"])
 app.include_router(ai_meditation_router,   prefix="/api", tags=["AI Meditation"])
+app.include_router(thought_replacement_router, prefix="/api", tags=["Thought Replacement"])
+
 
 
 # ─── Health check ─────────────────────────────────────────────────────────────

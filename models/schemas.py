@@ -68,3 +68,16 @@ class MeditationRecord(BaseModel):
     mode_or_mood: str
     script: str
     created_at: datetime
+
+
+class ThoughtReplacementResponse(BaseModel):
+    negative_thought: str
+    positive_thought: str
+
+
+
+class ThoughtReplacementRecord(BaseModel):
+    negative_thought: str
+    positive_thought: str
+    created_at: datetime
+

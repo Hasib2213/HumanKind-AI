@@ -3,8 +3,10 @@ Unified OpenAI service for text generation and text-to-speech.
 """
 
 import base64
+import json
 from openai import AsyncOpenAI
 from config import settings
+
 
 # Initialize client
 client = AsyncOpenAI(api_key=settings.OPENAI_API_KEY)
@@ -123,3 +125,33 @@ async def text_to_speech_bytes(text: str) -> bytes:
     
     # Return raw audio content as bytes
     return response.content
+
+
+async def generate_thought_replacement() -> dict[str, str]:
+    """
+    Generate a cognitive thought replacement pair (negative thought & positive/helpful replacement).
+    Returns a dictionary with 'negative_thought' and 'positive_thought'.
+    """
+    prompt = (
+        "You are a cognitive behavioral therapy (CBT) assistant.\n"
+        "Generate a thought replacement pair. First, generate a common negative, unhelpful, "
+        "or irrational thought pattern that someone might have. Then, generate a corresponding positive, "
+        "helpful, cheerful, and encouraging replacement thought that promotes growth, success, and well-being.\n\n"
+        "You must return the response in a JSON object with exactly the following keys:\n"
+        '- "negative_thought": The negative or unhelpful thought.\n'
+        '- "positive_thought": The corresponding positive, helpful, and encouraging replacement thought.\n\n'
+        "Example output format:\n"
+        "{\n"
+        '  "negative_thought": "I am not good enough",\n'
+        '  "positive_thought": "I am learning and growing every day"\n'
+        "}"
+    )
+    response = await client.chat.completions.create(
+        model="gpt-4o-mini",
+        response_format={"type": "json_object"},
+        messages=[{"role": "user", "content": prompt}],
+        temperature=0.8,
+    )
+    content = response.choices[0].message.content.strip()
+    return json.loads(content)
+

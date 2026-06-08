@@ -8,4 +8,7 @@ from .schemas import (
     AIMeditationResponse,
     AffirmationRecord,
     MeditationRecord,
+    ThoughtReplacementResponse,
+    ThoughtReplacementRecord,
 )
+
