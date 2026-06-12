@@ -98,13 +98,13 @@ async def generate_ai_meditation_script(mood: str) -> str:
     return response.choices[0].message.content.strip()
 
 
-async def text_to_speech_base64(text: str) -> str:
+async def text_to_speech_base64(text: str, voice: str = "nova") -> str:
     """
     Sends *text* to OpenAI TTS and returns a base64-encoded MP3 string.
     """
     response = await client.audio.speech.create(
         model="tts-1",
-        voice="nova",  # Good neutral voice alloy,voices = ["alloy", "echo", "fable", "onyx", "nova", "shimmer"]
+        voice=voice,
         input=text,
     )
     
@@ -113,13 +113,13 @@ async def text_to_speech_base64(text: str) -> str:
     return base64.b64encode(audio_bytes).decode("utf-8")
 
 
-async def text_to_speech_bytes(text: str) -> bytes:
+async def text_to_speech_bytes(text: str, voice: str = "nova") -> bytes:
     """
     Sends *text* to OpenAI TTS and returns raw MP3 bytes.
     """
     response = await client.audio.speech.create(
         model="tts-1",
-        voice="nova",  # Good neutral voice
+        voice=voice,
         input=text,
     )
     

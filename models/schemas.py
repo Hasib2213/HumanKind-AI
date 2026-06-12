@@ -52,8 +52,10 @@ class MiniMeditationResponse(BaseModel):
 
 class AIMeditationResponse(BaseModel):
     mood: str
-    script: str
-    voice: str                # base64-encoded mp3 audio
+    script1: str
+    voice1: str
+    script2: str
+    voice2: str
 
 
 # ─── MongoDB Document Shapes (for saving records) ────────────────────────────
@@ -67,8 +69,12 @@ class AffirmationRecord(BaseModel):
 class MeditationRecord(BaseModel):
     endpoint: str             # "mini_meditation" | "AI_Meditation"
     mode_or_mood: str
-    script: str
+    script: Optional[str] = None
     voice: Optional[str] = None
+    script1: Optional[str] = None
+    voice1: Optional[str] = None
+    script2: Optional[str] = None
+    voice2: Optional[str] = None
     created_at: datetime
 
 
